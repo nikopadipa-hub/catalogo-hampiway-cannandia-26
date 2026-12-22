@@ -90,36 +90,140 @@ body {
   margin: 0 auto;
 }
 
-/* 5. PORTADA */
+/* 5. PORTADA · VALLE SAGRADO Y COSMOVISIÓN ANDINA */
 
 .portada {
+  padding: 0;
+  margin: 1rem 0 3rem;
+  border: none;
+}
+
+.portada-visual {
+  position: relative;
+  isolation: isolate;
+  min-height: 580px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #101923;
   text-align: center;
-  padding: 2rem 0 3rem;
-  border-top: 1px solid var(--borde);
+}
+
+.portada-fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.portada-visual::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 15, 25, 0.35) 0%,
+    rgba(8, 15, 25, 0.48) 45%,
+    rgba(8, 15, 25, 0.82) 100%
+  );
+}
+
+.portada-contenido {
+  width: 100%;
+  max-width: 760px;
+  padding: 4rem 1.5rem;
+  color: #FFFDF8;
 }
 
 .portada-introduccion {
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.18em;
-  color: var(--dorado);
-  margin-bottom: 1rem;
+  color: #E5C99A;
+  margin-bottom: 1.5rem;
 }
 
 .portada h1 {
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(2.7rem, 10vw, 4.5rem);
+  font-size: clamp(2.8rem, 9vw, 5.5rem);
   font-weight: 500;
-  line-height: 0.98;
-  margin-bottom: 1.2rem;
+  line-height: 1.02;
+  margin-bottom: 1.5rem;
+  text-wrap: balance;
+}
+
+.portada h1 span {
+  display: block;
+  color: #E5C99A;
 }
 
 .portada-descripcion {
-  max-width: 520px;
+  max-width: 560px;
   margin: 0 auto;
-  color: var(--texto-suave);
+  color: rgba(255, 253, 248, 0.92);
   font-size: 0.9rem;
-  line-height: 1.8;
+  line-height: 1.9;
+}
+
+.portada-enlace {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 2rem;
+  padding: 0.8rem 1.5rem;
+  border: 1px solid rgba(229, 201, 154, 0.8);
+  border-radius: 999px;
+  color: #FFFDF8;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  transition: background 0.25s, color 0.25s;
+}
+
+.portada-enlace:hover {
+  background: #E5C99A;
+  color: #292C26;
+}
+
+/* Adaptación para pantallas grandes */
+
+@media (min-width: 700px) {
+
+  .portada-visual {
+    min-height: 680px;
+  }
+
+  .portada-contenido {
+    padding: 5rem 3rem;
+  }
+
+}
+
+/* Adaptación para móviles */
+
+@media (max-width: 480px) {
+
+  .portada-visual {
+    min-height: 560px;
+    border-radius: 12px;
+  }
+
+  .portada-contenido {
+    padding: 3rem 1.2rem;
+  }
+
+  .portada-descripcion {
+    font-size: 0.82rem;
+  }
+
 }
 
 /* 6. CUATRO LÍNEAS */
