@@ -29,7 +29,23 @@ function crearFiltros() {
     contenedorFiltros.appendChild(boton);
   });
 }
+function conectarLineasPortada() {
+  const botonesLineas = document.querySelectorAll(".linea");
 
+  botonesLineas.forEach((boton) => {
+    boton.addEventListener("click", () => {
+      lineaActiva = boton.dataset.linea;
+
+      crearFiltros();
+      mostrarProductos();
+
+      document.querySelector(".catalogo").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
+  });
+}
 function crearSlug(texto) {
   return texto
     .toLowerCase()
@@ -103,6 +119,7 @@ async function iniciarCatalogo() {
     const respuesta = await fetch("productos.json");
     if (!respuesta.ok) throw new Error("No se pudo leer productos.json");
     datos = await respuesta.json();
+   conectarLineasPortada();
     crearFiltros();
     mostrarProductos();
   } catch (error) {
