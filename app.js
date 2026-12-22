@@ -88,7 +88,7 @@ function mostrarProductos() {
     );
     const enlace = document.createElement("a");
     enlace.className = "boton-filtro";
-    enlace.href = `https://wa.me{datos.whatsapp}?text=${mensaje}`;
+   enlace.href = `https://wa.me/${datos.whatsapp}?text=${mensaje}`;
     enlace.target = "_blank";
     enlace.rel = "noopener noreferrer";
     enlace.textContent = "Consultar por WhatsApp";
