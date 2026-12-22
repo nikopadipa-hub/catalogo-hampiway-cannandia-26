@@ -56,7 +56,7 @@ function mostrarProductos() {
 
     const foto = document.createElement("img");
     foto.className = "foto-producto";
-   foto.src = `img/${crearSlug(producto.linea)}/${crearSlug(producto.nombre)}.png`;
+   foto.src = `img/${crearSlug(producto.linea)}/${crearSlug(producto.nombre)}.webp`;
     foto.alt = producto.nombre;
     foto.loading = "lazy";
     foto.addEventListener("error", () => foto.remove());
