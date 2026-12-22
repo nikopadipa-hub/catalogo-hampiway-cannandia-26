@@ -30,8 +30,8 @@ function crearFiltros() {
   });
 }
 
-function crearSlug(linea, nombre) {
-  return `${linea} ${nombre}`
+function crearSlug(texto) {
+  return texto
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -56,7 +56,7 @@ function mostrarProductos() {
 
     const foto = document.createElement("img");
     foto.className = "foto-producto";
-    foto.src = `img/${crearSlug(producto.linea, producto.nombre)}.webp`;
+    foto.src = `img/${crearSlug(producto.linea)}/${crearSlug(producto.nombre)}.webp`;
     foto.alt = producto.nombre;
     foto.loading = "lazy";
     foto.addEventListener("error", () => foto.remove());
