@@ -1,0 +1,115 @@
+const LINEAS = [
+  { id: "Todas", etiqueta: "Todas" },
+  { id: "Agua", etiqueta: "Agua · yaku" },
+  { id: "Aire", etiqueta: "Aire · wayra" },
+  { id: "Tierra", etiqueta: "Tierra · pacha" },
+  { id: "Fuego", etiqueta: "Fuego · nina" },
+  { id: "Cannandia", etiqueta: "Cannandia" }
+];
+
+const contenedorFiltros = document.getElementById("filtros");
+const contenedorCuadricula = document.getElementById("cuadricula");
+const textoContador = document.getElementById("contador");
+
+let datos = { whatsapp: "51984118322", productos: [] };
+let lineaActiva = "Todas";
+
+function crearFiltros() {
+  contenedorFiltros.innerHTML = "";
+  LINEAS.forEach(({ id, etiqueta }) => {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.textContent = etiqueta;
+    boton.className = id === lineaActiva ? "boton-filtro activo" : "boton-filtro";
+    boton.addEventListener("click", () => {
+      lineaActiva = id;
+      crearFiltros();
+      mostrarProductos();
+    });
+    contenedorFiltros.appendChild(boton);
+  });
+}
+
+function crearSlug(linea, nombre) {
+  return `${linea} ${nombre}`
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function mostrarProductos() {
+  const filtrados =
+    lineaActiva === "Todas"
+      ? datos.productos
+      : datos.productos.filter((item) => item.linea === lineaActiva);
+
+  contenedorCuadricula.innerHTML = "";
+  const palabra = filtrados.length === 1 ? "producto" : "productos";
+  textoContador.textContent = `${filtrados.length} ${palabra} en ${lineaActiva}`;
+
+  filtrados.forEach((producto) => {
+    const tarjeta = document.createElement("article");
+    tarjeta.className = "tarjeta";
+    tarjeta.dataset.linea = producto.linea;
+
+    const foto = document.createElement("img");
+    foto.className = "foto-producto";
+    foto.src = `img/${crearSlug(producto.linea, producto.nombre)}.webp`;
+    foto.alt = producto.nombre;
+    foto.loading = "lazy";
+    foto.addEventListener("error", () => foto.remove());
+
+    const etiqueta = document.createElement("span");
+    etiqueta.className = "etiqueta-linea";
+    etiqueta.textContent = producto.quechua
+      ? `${producto.linea} · ${producto.quechua}`
+      : producto.marca;
+
+    const nombre = document.createElement("h2");
+    nombre.className = "nombre-producto";
+    nombre.textContent = producto.nombre;
+
+    const desc = document.createElement("p");
+    desc.className = "resumen";
+    desc.textContent = producto.descripcion;
+
+    const detalle = producto.presentaciones
+      .map((p) => (p.precio !== null ? `${p.volumen}: S/ ${p.precio}` : `${p.volumen}: Consultar`))
+      .join(" · ");
+
+    const volumen = document.createElement("p");
+    volumen.className = "volumen-producto";
+    volumen.textContent = detalle;
+
+    const mensaje = encodeURIComponent(
+      `Hola, deseo consultar por ${producto.nombre} (${producto.marca}).`
+    );
+    const enlace = document.createElement("a");
+    enlace.className = "boton-filtro";
+    enlace.href = `https://wa.me{datos.whatsapp}?text=${mensaje}`;
+    enlace.target = "_blank";
+    enlace.rel = "noopener noreferrer";
+    enlace.textContent = "Consultar por WhatsApp";
+
+    tarjeta.append(foto, etiqueta, nombre, desc, volumen, enlace);
+    contenedorCuadricula.appendChild(tarjeta);
+  });
+}
+
+async function iniciarCatalogo() {
+  try {
+    const respuesta = await fetch("productos.json");
+    if (!respuesta.ok) throw new Error("No se pudo leer productos.json");
+    datos = await respuesta.json();
+    crearFiltros();
+    mostrarProductos();
+  } catch (error) {
+    textoContador.textContent = "No se pudo cargar el catálogo";
+    contenedorCuadricula.innerHTML =
+      '<p class="aviso-error">Abre index.html usando Live Server en VS Code.</p>';
+  }
+}
+
+iniciarCatalogo();
