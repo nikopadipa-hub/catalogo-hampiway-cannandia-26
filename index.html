@@ -19,28 +19,27 @@
 
 <body>
 
-  <header class="encabezado">
-
-    <img
-      class="logo-principal"
-      src="assets/logos/hampiway-principal.png"
-      alt="Logotipo Hampiway: tres piedras y cuatro elementos"
-    >
-
-    <p class="subtitulo">COSMÉTICA ORGÁNICA ANDINA</p>
-
-    <p class="origen">
-      VALLE SAGRADO · CUSCO · PERÚ
-    </p>
-
-  </header>
-
+  
   <main class="contenedor">
 
     <section class="portada">
 
   <div class="portada-visual">
+<header class="encabezado">
 
+  <img
+    class="logo-principal"
+    src="assets/logos/hampiway-principal.png"
+    alt="Logotipo Hampiway: tres piedras y cuatro elementos"
+  >
+
+  <p class="subtitulo">COSMÉTICA ORGÁNICA ANDINA</p>
+
+  <p class="origen">
+    VALLE SAGRADO · CUSCO · PERÚ
+  </p>
+
+</header>
     <img
       class="portada-fondo"
       src="assets/portada-valle-sagrado-via-lactea.png"
@@ -145,7 +144,29 @@
     <p>HAMPIWAY · COSMÉTICA ORGÁNICA ANDINA</p>
     <p>Valle Sagrado · Cusco · Perú</p>
   </footer>
+<!-- VISOR DE FOTOGRAFÍAS DE PRODUCTOS -->
+<div
+  id="visor-fotografias"
+  class="visor-fotografias"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Fotografía ampliada del producto"
+  aria-hidden="true"
+>
+  <button
+    type="button"
+    class="visor-cerrar"
+    aria-label="Cerrar fotografía"
+  >
+    &times;
+  </button>
 
+  <img
+    id="visor-imagen"
+    src=""
+    alt=""
+  >
+</div>
   <script src="app.js"></script>
 
 </body>

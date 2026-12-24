@@ -76,7 +76,20 @@ function mostrarProductos() {
     foto.alt = producto.nombre;
     foto.loading = "lazy";
     foto.addEventListener("error", () => foto.remove());
+foto.style.cursor = "zoom-in";
 
+foto.addEventListener("click", () => {
+  const visor = document.getElementById("visor-fotografias");
+  const imagenAmpliada = document.getElementById("visor-imagen");
+
+  imagenAmpliada.src = foto.src;
+  imagenAmpliada.alt = foto.alt;
+
+  visor.classList.add("activo");
+  visor.setAttribute("aria-hidden", "false");
+
+  document.body.style.overflow = "hidden";
+});
     const etiqueta = document.createElement("span");
     etiqueta.className = "etiqueta-linea";
     etiqueta.textContent = producto.quechua
@@ -113,7 +126,25 @@ function mostrarProductos() {
     contenedorCuadricula.appendChild(tarjeta);
   });
 }
+// Cerrar visor de fotografías
+function cerrarVisorFotografias() {
+  const visor = document.getElementById("visor-fotografias");
 
+  visor.classList.remove("activo");
+  visor.setAttribute("aria-hidden", "true");
+
+  document.body.style.overflow = "";
+}
+
+// Cerrar mediante el botón
+document.querySelector(".visor-cerrar").addEventListener("click", cerrarVisorFotografias);
+
+// Cerrar al pulsar Escape
+document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape") {
+    cerrarVisorFotografias();
+  }
+});
 async function iniciarCatalogo() {
   try {
     const respuesta = await fetch("productos.json");

@@ -52,20 +52,52 @@ body {
 
 /* 3. CABECERA */
 
+/* 3. CABECERA INTEGRADA EN LA PORTADA */
+
 .encabezado {
+  width: 100%;
   max-width: 900px;
   margin: 0 auto;
+  padding: 1.5rem 1rem 0.5rem;
   text-align: center;
-  padding: 1rem 0 2rem;
+  background: transparent;
 }
 
 .logo-principal {
   display: block;
-  width: min(75%, 310px);
+  width: min(55%, 240px);
   height: auto;
-  max-height: 190px;
+  max-height: 145px;
   object-fit: contain;
-  margin: 0 auto 1rem;
+  margin: 0 auto 0.6rem;
+}
+
+.subtitulo {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.20em;
+  color: #E5C99A;
+  margin-bottom: 0.45rem;
+}
+
+.origen {
+  font-size: 0.68rem;
+  letter-spacing: 0.15em;
+  color: #FFFDF8;
+  margin: 0;
+}
+
+.logo-principal {
+  display: block;
+  width: min(55%, 240px);
+  height: auto;
+  max-height: 145px;
+  object-fit: contain;
+  box-sizing: border-box;
+  padding: 8px;
+  background: rgba(245, 241, 232, 0.94);
+  border-radius: 12px;
+  margin: 0 auto 0.6rem;
 }
 
 .subtitulo {
@@ -79,7 +111,7 @@ body {
 .origen {
   font-size: 0.68rem;
   letter-spacing: 0.15em;
-  color: var(--texto-suave);
+  color: #FFFDF8;
 }
 
 /* 4. CONTENEDOR */
@@ -103,6 +135,7 @@ body {
   isolation: isolate;
   min-height: 580px;
   display: flex;
+    flex-direction: column;
   align-items: center;
   justify-content: center;
   overflow: hidden;
@@ -517,4 +550,64 @@ body {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
+}
+/*  VISOR DE FOTOGRAFÍAS DE PRODUCTOS  */
+
+.visor-fotografias {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  padding: 60px 20px 30px;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.94);
+  align-items: center;
+  justify-content: center;
+}
+
+.visor-fotografias.activo {
+  display: flex;
+}
+
+.visor-fotografias img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.visor-cerrar {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  width: 46px;
+  height: 46px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 34px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .visor-fotografias {
+    padding: 65px 12px 20px;
+  }
+
+  .visor-fotografias img {
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .visor-cerrar {
+    top: 12px;
+    right: 14px;
+  }
 }
