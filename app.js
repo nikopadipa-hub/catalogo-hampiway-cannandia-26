@@ -96,12 +96,46 @@ botonLimpiar.hidden = termino === "";
 estadoBusqueda.textContent = termino
   ? `${filtrados.length} resultados para «${campoBusqueda.value}»`
   : "Explora nuestra cosmética orgánica andina.";
+// BUSCADOR: mostrar coincidencias seleccionables
+const listaResultados = document.getElementById("resultados-busqueda");
 
+listaResultados.innerHTML = "";
+
+if (termino !== "" && filtrados.length > 0) {
+  filtrados.slice(0, 8).forEach((producto) => {
+    const opcion = document.createElement("button");
+
+    opcion.type = "button";
+    opcion.className = "resultado-item";
+    opcion.textContent = `${producto.nombre} · ${producto.linea}`;
+
+    opcion.addEventListener("click", () => {
+      const tarjeta = document.getElementById(
+        `producto-${crearSlug(producto.nombre)}`
+      );
+
+      if (tarjeta) {
+        tarjeta.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+      }
+
+      listaResultados.hidden = true;
+    });
+
+    listaResultados.appendChild(opcion);
+  });
+
+  listaResultados.hidden = false;
+} else {
+  listaResultados.hidden = true;
+}
   filtrados.forEach((producto) => {
     const tarjeta = document.createElement("article");
     tarjeta.className = "tarjeta";
     tarjeta.dataset.linea = producto.linea;
-
+tarjeta.id = `producto-${crearSlug(producto.nombre)}`;
     const foto = document.createElement("img");
     foto.className = "foto-producto";
    foto.src = `img/${crearSlug(producto.linea)}/${crearSlug(producto.nombre)}.webp`;

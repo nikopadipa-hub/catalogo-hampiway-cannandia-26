@@ -691,13 +691,43 @@ body {
   text-align: center;
 }
 
+/* BUSCADOR RESPONSIVE PARA MOVILES */
+
 @media (max-width: 480px) {
+
   .buscador-seccion {
-    padding: 1rem;
+    padding: 1.2rem;
     margin: 1.5rem 0 2rem;
   }
 
+  .buscador-contenedor {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.8rem;
+  }
+
+  .buscador-contenedor > label {
+    text-align: center;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .buscador-campo {
+    width: 100%;
+    flex: none;
+  }
+
   .buscador-contenedor input {
+    width: 100%;
+    min-width: 0;
+    height: 50px;
     font-size: 16px;
   }
+
+  .buscador-ayuda {
+    margin: 0.3rem auto 0;
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
 }
