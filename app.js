@@ -78,7 +78,7 @@ function mostrarProductos() {
     foto.addEventListener("error", () => foto.remove());
 foto.style.cursor = "zoom-in";
 
-foto.addEventListener("click", () => {
+foto.addEventListener("pointerup", () => {
   const visor = document.getElementById("visor-fotografias");
   const imagenAmpliada = document.getElementById("visor-imagen");
 
