@@ -10,10 +10,18 @@ const LINEAS = [
 const contenedorFiltros = document.getElementById("filtros");
 const contenedorCuadricula = document.getElementById("cuadricula");
 const textoContador = document.getElementById("contador");
-
+const campoBusqueda = document.getElementById("busqueda-productos");
+const botonLimpiar = document.getElementById("limpiar-busqueda");
+const estadoBusqueda = document.getElementById("estado-busqueda");
 let datos = { whatsapp: "51984118322", productos: [] };
 let lineaActiva = "Todas";
-
+function normalizarTexto(texto) {
+  return String(texto ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
 function crearFiltros() {
   contenedorFiltros.innerHTML = "";
   LINEAS.forEach(({ id, etiqueta }) => {
@@ -56,14 +64,38 @@ function crearSlug(texto) {
 }
 
 function mostrarProductos() {
-  const filtrados =
-    lineaActiva === "Todas"
-      ? datos.productos
-      : datos.productos.filter((item) => item.linea === lineaActiva);
+  const termino = normalizarTexto(campoBusqueda.value);
 
-  contenedorCuadricula.innerHTML = "";
-  const palabra = filtrados.length === 1 ? "producto" : "productos";
-  textoContador.textContent = `${filtrados.length} ${palabra} en ${lineaActiva}`;
+const filtrados = datos.productos.filter((producto) => {
+  const coincideLinea =
+    lineaActiva === "Todas" || producto.linea === lineaActiva;
+
+  const contenido = normalizarTexto([
+    producto.nombre,
+    producto.descripcion,
+    producto.marca,
+    producto.linea,
+    producto.quechua
+  ].join(" "));
+
+  const coincideBusqueda =
+    termino === "" || contenido.includes(termino);
+
+  return coincideLinea && coincideBusqueda;
+});
+
+contenedorCuadricula.innerHTML = "";
+
+const palabra = filtrados.length === 1 ? "producto" : "productos";
+
+textoContador.textContent =
+  `${filtrados.length} ${palabra} encontrados`;
+
+botonLimpiar.hidden = termino === "";
+
+estadoBusqueda.textContent = termino
+  ? `${filtrados.length} resultados para «${campoBusqueda.value}»`
+  : "Explora nuestra cosmética orgánica andina.";
 
   filtrados.forEach((producto) => {
     const tarjeta = document.createElement("article");
@@ -144,6 +176,16 @@ document.addEventListener("keydown", (evento) => {
   if (evento.key === "Escape") {
     cerrarVisorFotografias();
   }
+});// BUSCADOR: detectar lo que escribe el usuario
+campoBusqueda.addEventListener("input", () => {
+  mostrarProductos();
+});
+
+// BUSCADOR: limpiar el campo
+botonLimpiar.addEventListener("click", () => {
+  campoBusqueda.value = "";
+  mostrarProductos();
+  campoBusqueda.focus();
 });
 async function iniciarCatalogo() {
   try {
