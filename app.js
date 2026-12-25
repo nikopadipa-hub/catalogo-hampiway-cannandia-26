@@ -24,10 +24,10 @@ const ETIQUETAS_LINEA = {
 };
 
 const LOGOS_LINEA = {
-  Agua: "img/logos/agua-yaku.png",
-  Aire: "img/logos/aire-wayra.png",
-  Fuego: "img/logos/fuego-nina.png",
-  Tierra: "img/logos/tierra-pacha.png"
+  Agua: "assets/agua.png",
+  Aire: "assets/aire.png",
+  Fuego: "assets/fuego.png",
+  Tierra: "assets/tierra.png"
 };
 
 const INGREDIENTES_RAPIDOS = ["Muña", "Molle", "Eucalipto", "Romero", "Lavanda"];
