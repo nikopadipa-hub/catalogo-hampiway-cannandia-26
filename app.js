@@ -448,5 +448,24 @@ async function iniciarCatalogo() {
     document.getElementById("reintentar-carga")?.addEventListener("click", iniciarCatalogo);
   }
 }
+document.addEventListener("click", (evento) => {
+  const tarjetaLinea = evento.target.closest(
+    ".linea, .tarjeta-linea, .carta-linea, [data-linea], a[href*='agua'], a[href*='aire'], a[href*='tierra'], a[href*='fuego']"
+  );
+  if (!tarjetaLinea || tarjetaLinea.closest("#filtros")) return;
 
+  const lineaDetectada = detectarLineaDesdeElemento(tarjetaLinea);
+  if (!lineaDetectada) return;
+
+  evento.preventDefault();
+  lineaActiva = lineaDetectada;
+  categoriaActiva = "Todas"; // Evita quedar atrapado en "Sets y kits" con 0 resultados
+  if (campoBusqueda) campoBusqueda.value = "";
+  crearFiltros();
+  mostrarProductos();
+  document.querySelector(".catalogo, #catalogo, #cuadricula")?.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+});
 iniciarCatalogo();
