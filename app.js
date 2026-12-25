@@ -33,6 +33,7 @@ let datos = { whatsapp: "51984118322", productos: [] };
 let lineaActiva = "Todas";
 let categoriaActiva = "Todas";
 let ultimoElementoConFoco = null;
+let focoPrevioModal = null;
 
 function normalizarTexto(texto) {
   return String(texto ?? "")
@@ -73,7 +74,8 @@ function coincideCategoriaUso(producto, categoria) {
   if (categoria === "Todas") return true;
   const nombre = normalizarTexto(producto.nombre);
   const linea = producto.linea;
-if (categoria === "Cremas") {
+
+  if (categoria === "Cremas") {
     return (
       linea === "Tierra" ||
       nombre.includes("crema") ||
@@ -85,12 +87,8 @@ if (categoria === "Cremas") {
   if (categoria === "Sets") return nombre.includes("paquete") || nombre.includes("kit");
   if (categoria === "Blends") return nombre.includes("blend") || nombre.includes("digestivo");
   if (categoria === "Aceites") return nombre.includes("aceite esencial");
-  if (categoria === "Capilar") {
-    return linea === "Agua" || nombre.includes("tonico capilar");
-  }
-  if (categoria === "Cuidado") {
-    return linea === "Aire" || linea === "Tierra";
-  }
+  if (categoria === "Capilar") return linea === "Agua" || nombre.includes("tonico capilar");
+  if (categoria === "Cuidado") return linea === "Aire" || linea === "Tierra";
   return true;
 }
 
@@ -115,7 +113,7 @@ function crearChipsIngredientes() {
     btn.className = "chip-ingrediente";
     btn.textContent = ingrediente;
     btn.addEventListener("click", () => {
-      campoBusqueda.value = ingrediente;
+      if (campoBusqueda) campoBusqueda.value = ingrediente;
       lineaActiva = "Todas";
       categoriaActiva = "Todas";
       crearFiltros();
@@ -132,7 +130,6 @@ function crearFiltros() {
   if (!contenedorFiltros) return;
   contenedorFiltros.innerHTML = "";
 
-  // Fila 1: Líneas elementales
   const filaLineas = document.createElement("div");
   filaLineas.className = "filtros-fila";
   LINEAS.forEach(({ id, etiqueta }) => {
@@ -141,7 +138,7 @@ function crearFiltros() {
     boton.textContent = etiqueta;
     boton.className = id === lineaActiva ? "boton-filtro activo" : "boton-filtro";
     boton.setAttribute("aria-pressed", String(id === lineaActiva));
-boton.addEventListener("click", () => {
+    boton.addEventListener("click", () => {
       lineaActiva = id;
       categoriaActiva = "Todas";
       crearFiltros();
@@ -150,7 +147,6 @@ boton.addEventListener("click", () => {
     filaLineas.appendChild(boton);
   });
 
-  // Fila 2: Categorías de uso
   const filaCategorias = document.createElement("div");
   filaCategorias.className = "filtros-fila filtros-uso";
   CATEGORIAS_USO.forEach(({ id, etiqueta }) => {
@@ -167,8 +163,11 @@ boton.addEventListener("click", () => {
     filaCategorias.appendChild(boton);
   });
 
-  // Botón limpiar todo si hay algún filtro activo
-  const hayFiltros = lineaActiva !== "Todas" || categoriaActiva !== "Todas" || normalizarTexto(campoBusqueda?.value) !== "";
+  const hayFiltros =
+    lineaActiva !== "Todas" ||
+    categoriaActiva !== "Todas" ||
+    normalizarTexto(campoBusqueda?.value) !== "";
+
   if (hayFiltros) {
     const limpiarTodo = document.createElement("button");
     limpiarTodo.type = "button";
@@ -199,18 +198,6 @@ function detectarLineaDesdeElemento(el) {
   return null;
 }
 
- function detectarLineaDesdeElemento(el) {
-  const directo = el.dataset?.linea || el.closest?.("[data-linea]")?.dataset?.linea;
-  if (directo) return directo;
-
-  const texto = normalizarTexto(el.textContent);
-  if (texto.includes("agua") || texto.includes("yaku")) return "Agua";
-  if (texto.includes("aire") || texto.includes("wayra")) return "Aire";
-  if (texto.includes("tierra") || texto.includes("pacha")) return "Tierra";
-  if (texto.includes("fuego") || texto.includes("nina")) return "Fuego";
-  return null;
-}
-
 function conectarLineasPortada() {
   const selectores = ".linea, .tarjeta-linea, .lineas-grid > *, .explora-lineas > *, [data-linea]";
   const candidatos = Array.from(document.querySelectorAll(selectores));
@@ -218,8 +205,7 @@ function conectarLineasPortada() {
 
   unicos.forEach((elemento) => {
     const lineaSolicitada = detectarLineaDesdeElemento(elemento);
-    if (!lineaSolicitada) return;
-    if (!LINEAS.some((l) => l.id === lineaSolicitada)) return;
+    if (!lineaSolicitada || !LINEAS.some((l) => l.id === lineaSolicitada)) return;
 
     elemento.style.cursor = "pointer";
     elemento.setAttribute("role", "button");
@@ -321,16 +307,16 @@ function construirTarjetaProducto(producto) {
   volumen.className = "volumen-producto";
   volumen.textContent = detalle;
 
-  const marcaParaMensaje = producto.marca || "Hampiway";
-  const mensaje = encodeURIComponent(
-    `Hola, deseo consultar por ${producto.nombre} (${marcaParaMensaje}).`
-  );
-  const enlace = document.createElement("a");
+  const enlace = document.createElement("button");
+  enlace.type = "button";
   enlace.className = "boton-filtro";
-  enlace.href = `https://wa.me/${datos.whatsapp}?text=${mensaje}`;
-  enlace.target = "_blank";
-  enlace.rel = "noopener noreferrer";
-  enlace.textContent = "Consultar por WhatsApp";
+  enlace.textContent = presentaciones.length > 1
+    ? "Elegir presentación y pedir"
+    : "Consultar por WhatsApp";
+  enlace.addEventListener("click", (e) => {
+    e.preventDefault();
+    abrirModalPedido(producto, enlace);
+  });
 
   tarjeta.append(foto, etiqueta, nombre);
   if (producto.botanico) {
@@ -418,6 +404,168 @@ function mostrarProductos() {
   });
 }
 
+function formatearPresentacion(pres) {
+  if (!pres) return "Presentación estándar";
+  const vol = pres.volumen || "Presentación";
+  if (pres.precio !== null && pres.precio !== undefined && pres.precio !== "") {
+    return `${vol} — S/ ${pres.precio}`;
+  }
+  return `${vol} — Consultar`;
+}
+
+function construirUrlWhatsAppPedido(producto, presentacionElegida) {
+  const numero = datos.whatsapp || "51984118322";
+  const marca = producto.marca || "Hampiway";
+  const linea = producto.linea ? ` (${producto.linea})` : "";
+  const formatoTexto = presentacionElegida
+    ? formatearPresentacion(presentacionElegida)
+    : "Presentación a confirmar";
+
+  const mensaje = [
+    "Hola Hampiway, deseo consultar / pedir:",
+    `• Producto: ${producto.nombre}${linea}`,
+    `• Marca: ${marca}`,
+    `• Presentación: ${formatoTexto}`
+  ].join("\n");
+
+  return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+}
+
+function asegurarModalPedido() {
+  let modal = document.getElementById("modal-pedido-hampiway");
+  if (modal) return modal;
+
+  modal = document.createElement("div");
+  modal.id = "modal-pedido-hampiway";
+  modal.className = "modal-pedido";
+  modal.setAttribute("aria-hidden", "true");
+  modal.innerHTML = `
+    <div class="modal-pedido-dialogo" role="dialog" aria-modal="true" aria-labelledby="modal-pedido-titulo">
+      <button type="button" class="modal-pedido-cerrar" aria-label="Cerrar ficha">×</button>
+      <div class="modal-pedido-cuerpo">
+        <img id="modal-pedido-img" class="modal-pedido-img" alt="" />
+        <div class="modal-pedido-info">
+          <span id="modal-pedido-linea" class="etiqueta-linea"></span>
+          <h2 id="modal-pedido-titulo" class="nombre-producto"></h2>
+          <p id="modal-pedido-botanico" class="nombre-botanico"></p>
+          <p id="modal-pedido-desc" class="resumen"></p>
+          <div class="modal-pedido-selector-wrap">
+            <span class="modal-pedido-etiqueta">Elige presentación:</span>
+            <div id="modal-pedido-opciones" class="modal-pedido-opciones"></div>
+          </div>
+          <div class="modal-pedido-acciones">
+            <a id="modal-pedido-wa" class="boton-filtro modal-pedido-wa" target="_blank" rel="noopener noreferrer">
+              Pedir por WhatsApp
+            </a>
+            <button type="button" id="modal-pedido-zoom" class="boton-chip">Ver foto completa</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const cerrar = () => cerrarModalPedido();
+  modal.querySelector(".modal-pedido-cerrar")?.addEventListener("click", cerrar);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) cerrar();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("activo")) cerrar();
+  });
+
+  return modal;
+}
+
+function cerrarModalPedido() {
+  const modal = document.getElementById("modal-pedido-hampiway");
+  if (!modal || !modal.classList.contains("activo")) return;
+  modal.classList.remove("activo");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  if (focoPrevioModal && typeof focoPrevioModal.focus === "function") {
+    focoPrevioModal.focus();
+  }
+  focoPrevioModal = null;
+}
+
+function abrirModalPedido(producto, origenElemento) {
+  const modal = asegurarModalPedido();
+  focoPrevioModal = origenElemento || document.activeElement;
+
+  const img = modal.querySelector("#modal-pedido-img");
+  const lineaEl = modal.querySelector("#modal-pedido-linea");
+  const tituloEl = modal.querySelector("#modal-pedido-titulo");
+  const botEl = modal.querySelector("#modal-pedido-botanico");
+  const descEl = modal.querySelector("#modal-pedido-desc");
+  const opcionesEl = modal.querySelector("#modal-pedido-opciones");
+  const waBtn = modal.querySelector("#modal-pedido-wa");
+  const zoomBtn = modal.querySelector("#modal-pedido-zoom");
+
+  const rutaPorDefecto = `img/${crearSlug(producto.linea || "hampiway")}/${crearSlug(producto.nombre || "producto")}.webp`;
+  img.src = producto.imagen || rutaPorDefecto;
+  img.alt = producto.nombre || "Producto Hampiway";
+  lineaEl.textContent = producto.quechua
+    ? `${producto.linea} · ${producto.quechua}`
+    : (producto.marca || "Hampiway");
+  tituloEl.textContent = producto.nombre || "Producto";
+
+  if (producto.botanico) {
+    botEl.textContent = producto.botanico;
+    botEl.hidden = false;
+  } else {
+    botEl.hidden = true;
+  }
+
+  descEl.textContent = producto.descripcion || "";
+
+  const presentaciones = Array.isArray(producto.presentaciones) ? producto.presentaciones : [];
+  opcionesEl.innerHTML = "";
+  let seleccionada = presentaciones[0] || null;
+
+  const actualizarEnlace = () => {
+    waBtn.href = construirUrlWhatsAppPedido(producto, seleccionada);
+    waBtn.textContent = seleccionada
+      ? `Pedir por WhatsApp · ${formatearPresentacion(seleccionada)}`
+      : "Consultar por WhatsApp";
+  };
+
+  if (presentaciones.length > 0) {
+    presentaciones.forEach((pres, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = idx === 0 ? "opcion-presentacion activa" : "opcion-presentacion";
+      btn.textContent = formatearPresentacion(pres);
+      btn.addEventListener("click", () => {
+        seleccionada = pres;
+        opcionesEl.querySelectorAll(".opcion-presentacion").forEach((el) => el.classList.remove("activa"));
+        btn.classList.add("activa");
+        actualizarEnlace();
+      });
+      opcionesEl.appendChild(btn);
+    });
+  } else {
+    const aviso = document.createElement("span");
+    aviso.className = "resumen";
+    aviso.textContent = "Consulta disponibilidad y formatos directamente.";
+    opcionesEl.appendChild(aviso);
+  }
+
+  actualizarEnlace();
+
+  zoomBtn.onclick = () => {
+    const srcActual = img.currentSrc || img.src;
+    cerrarModalPedido();
+    abrirVisorFotografia(srcActual, img.alt, origenElemento);
+  };
+
+  modal.classList.add("activo");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  modal.querySelector(".modal-pedido-cerrar")?.focus();
+}
+
 botonCerrarVisor?.addEventListener("click", cerrarVisorFotografias);
 visor?.addEventListener("click", (evento) => {
   if (evento.target === visor) cerrarVisorFotografias();
@@ -431,68 +579,17 @@ campoBusqueda?.addEventListener("input", () => {
   mostrarProductos();
 });
 botonLimpiar?.addEventListener("click", () => {
-  campoBusqueda.value = "";
-  crearFiltros();
-  mostrarProductos();
-  campoBusqueda.focus();
-});
-document.addEventListener("click", (evento) => {
-  if (!listaResultados || listaResultados.hidden) return;
-  if (!evento.target.closest?.(".buscador-campo")) listaResultados.hidden = true;
-});
-
-function sincronizarWhatsAppFlotante() {
-  const flotante = document.querySelector(".whatsapp-flotante");
-  if (flotante && datos.whatsapp) flotante.href = `https://wa.me/${datos.whatsapp}`;
-}
-
-async function iniciarCatalogo() {
-  textoContador.textContent = "Cargando productos...";
-  try {
-    const respuesta = await fetch("./productos.json", { cache: "no-store" });
-    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status} al leer productos.json`);
-    const json = await respuesta.json();
-    datos = {
-      whatsapp: json.whatsapp || datos.whatsapp,
-      productos: Array.isArray(json.productos) ? json.productos : []
-    };
-    sincronizarWhatsAppFlotante();
-    crearChipsIngredientes();
-    conectarLineasPortada();
-    crearFiltros();
-    mostrarProductos();
-  } catch (error) {
-    console.error("Error al cargar el catálogo de Hampiway:", error);
-    textoContador.textContent = "No se pudo cargar el catálogo";
-    contenedorCuadricula.innerHTML = `
-      <div class="aviso-error">
-        <p>No se pudo cargar <code>productos.json</code>.</p>
-        <button type="button" class="boton-filtro" id="reintentar-carga">Reintentar</button>
-      </div>
-    `;
-    document.getElementById("reintentar-carga")?.addEventListener("click", iniciarCatalogo);
-  }
-}
-document.addEventListener("click", (evento) => {
-  const tarjetaLinea = evento.target.closest(
-    ".linea, .tarjeta-linea, .carta-linea, [data-linea], a[href*='agua'], a[href*='aire'], a[href*='tierra'], a[href*='fuego']"
-  );
-  if (!tarjetaLinea || tarjetaLinea.closest("#filtros")) return;
-
-  const lineaDetectada = detectarLineaDesdeElemento(tarjetaLinea);
-  if (!lineaDetectada) return;
-
-  evento.preventDefault();
-  lineaActiva = lineaDetectada;
-  categoriaActiva = "Todas"; // Evita quedar atrapado en "Sets y kits" con 0 resultados
   if (campoBusqueda) campoBusqueda.value = "";
   crearFiltros();
   mostrarProductos();
-  document.querySelector(".catalogo, #catalogo, #cuadricula")?.scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-});document.addEventListener("click", (evento) => {
+  campoBusqueda?.focus();
+});
+
+document.addEventListener("click", (evento) => {
+  if (listaResultados && !listaResultados.hidden && !evento.target.closest?.(".buscador-campo")) {
+    listaResultados.hidden = true;
+  }
+
   const accesoCategoria = evento.target.closest("[data-categoria]");
   if (accesoCategoria) {
     evento.preventDefault();
@@ -527,4 +624,38 @@ document.addEventListener("click", (evento) => {
     block: "start"
   });
 });
+
+function sincronizarWhatsAppFlotante() {
+  const flotante = document.querySelector(".whatsapp-flotante");
+  if (flotante && datos.whatsapp) flotante.href = `https://wa.me/${datos.whatsapp}`;
+}
+
+async function iniciarCatalogo() {
+  textoContador.textContent = "Cargando productos...";
+  try {
+    const respuesta = await fetch("./productos.json", { cache: "no-store" });
+    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status} al leer productos.json`);
+    const json = await respuesta.json();
+    datos = {
+      whatsapp: json.whatsapp || datos.whatsapp,
+      productos: Array.isArray(json.productos) ? json.productos : []
+    };
+    sincronizarWhatsAppFlotante();
+    crearChipsIngredientes();
+    conectarLineasPortada();
+    crearFiltros();
+    mostrarProductos();
+  } catch (error) {
+    console.error("Error al cargar el catálogo de Hampiway:", error);
+    textoContador.textContent = "No se pudo cargar el catálogo";
+    contenedorCuadricula.innerHTML = `
+      <div class="aviso-error">
+        <p>No se pudo cargar <code>productos.json</code>.</p>
+        <button type="button" class="boton-filtro" id="reintentar-carga">Reintentar</button>
+      </div>
+    `;
+    document.getElementById("reintentar-carga")?.addEventListener("click", iniciarCatalogo);
+  }
+}
+
 iniciarCatalogo();
