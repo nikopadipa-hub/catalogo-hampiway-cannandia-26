@@ -141,8 +141,9 @@ function crearFiltros() {
     boton.textContent = etiqueta;
     boton.className = id === lineaActiva ? "boton-filtro activo" : "boton-filtro";
     boton.setAttribute("aria-pressed", String(id === lineaActiva));
-    boton.addEventListener("click", () => {
+boton.addEventListener("click", () => {
       lineaActiva = id;
+      categoriaActiva = "Todas";
       crearFiltros();
       mostrarProductos();
     });
@@ -198,6 +199,18 @@ function detectarLineaDesdeElemento(el) {
   return null;
 }
 
+ function detectarLineaDesdeElemento(el) {
+  const directo = el.dataset?.linea || el.closest?.("[data-linea]")?.dataset?.linea;
+  if (directo) return directo;
+
+  const texto = normalizarTexto(el.textContent);
+  if (texto.includes("agua") || texto.includes("yaku")) return "Agua";
+  if (texto.includes("aire") || texto.includes("wayra")) return "Aire";
+  if (texto.includes("tierra") || texto.includes("pacha")) return "Tierra";
+  if (texto.includes("fuego") || texto.includes("nina")) return "Fuego";
+  return null;
+}
+
 function conectarLineasPortada() {
   const selectores = ".linea, .tarjeta-linea, .lineas-grid > *, .explora-lineas > *, [data-linea]";
   const candidatos = Array.from(document.querySelectorAll(selectores));
@@ -217,7 +230,10 @@ function conectarLineasPortada() {
       categoriaActiva = "Todas";
       crearFiltros();
       mostrarProductos();
-      document.querySelector(".catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.querySelector(".catalogo, #catalogo, #cuadricula")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
     };
 
     elemento.addEventListener("click", activar);
@@ -469,6 +485,40 @@ document.addEventListener("click", (evento) => {
   evento.preventDefault();
   lineaActiva = lineaDetectada;
   categoriaActiva = "Todas"; // Evita quedar atrapado en "Sets y kits" con 0 resultados
+  if (campoBusqueda) campoBusqueda.value = "";
+  crearFiltros();
+  mostrarProductos();
+  document.querySelector(".catalogo, #catalogo, #cuadricula")?.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+});document.addEventListener("click", (evento) => {
+  const accesoCategoria = evento.target.closest("[data-categoria]");
+  if (accesoCategoria) {
+    evento.preventDefault();
+    lineaActiva = "Todas";
+    categoriaActiva = accesoCategoria.dataset.categoria || "Cremas";
+    if (campoBusqueda) campoBusqueda.value = "";
+    crearFiltros();
+    mostrarProductos();
+    document.querySelector(".catalogo, #catalogo, #cuadricula")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+    return;
+  }
+
+  const tarjetaLinea = evento.target.closest(
+    ".linea, .tarjeta-linea, .carta-linea, [data-linea], a[href*='agua'], a[href*='aire'], a[href*='tierra'], a[href*='fuego']"
+  );
+  if (!tarjetaLinea || tarjetaLinea.closest("#filtros")) return;
+
+  const lineaDetectada = detectarLineaDesdeElemento(tarjetaLinea);
+  if (!lineaDetectada) return;
+
+  evento.preventDefault();
+  lineaActiva = lineaDetectada;
+  categoriaActiva = "Todas";
   if (campoBusqueda) campoBusqueda.value = "";
   crearFiltros();
   mostrarProductos();
