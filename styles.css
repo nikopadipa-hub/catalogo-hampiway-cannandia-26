@@ -1024,3 +1024,20 @@ input[type="search"] {
   border: 2px solid var(--color-linea, #2f3b2f);
   flex-shrink: 0;
 }
+
+/* === AJUSTE BOTON WHATSAPP MOVIL === */
+@media (max-width: 640px) {
+  header,
+  .hero,
+  .portada {
+    padding-bottom: 5.5rem;
+  }
+
+  .whatsapp-flotante {
+    bottom: 14px;
+    right: 14px;
+    padding: 0.65rem 1rem;
+    font-size: 0.85rem;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  }
+}
