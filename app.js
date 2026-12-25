@@ -283,15 +283,16 @@ function construirTarjetaProducto(producto) {
     }
     foto.remove();
   });
-  foto.addEventListener("pointerup", () => {
+  foto.addEventListener("click", () => {
     abrirVisorFotografia(foto.currentSrc || foto.src, foto.alt, foto);
   });
 
   const etiqueta = document.createElement("span");
-  etiqueta.className = "etiqueta-linea";
-etiqueta.textContent = producto.linea
+  etiqueta.className = "insignia-linea";
+  etiqueta.textContent = producto.linea
     ? (producto.quechua ? `${producto.linea} · ${producto.quechua}` : producto.linea)
     : (producto.marca || "Hampiway");
+
   const nombre = document.createElement("h2");
   nombre.className = "nombre-producto";
   nombre.textContent = producto.nombre || "Producto sin nombre";
@@ -403,7 +404,45 @@ function mostrarProductos() {
     return;
   }
 
-  filtrados.forEach((producto) => {
+  const mostrarSeparadores =
+    lineaActiva === "Todas" && categoriaActiva === "Todas" && termino === "";
+
+  const ordenLineas = ["Agua", "Aire", "Fuego", "Tierra"];
+  const listaOrdenada = mostrarSeparadores
+    ? [...filtrados].sort((a, b) => {
+        const ia = ordenLineas.indexOf(a.linea);
+        const ib = ordenLineas.indexOf(b.linea);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      })
+    : filtrados;
+
+  const etiquetasLinea = {
+    Agua: "Agua · yaku",
+    Aire: "Aire · wayra",
+    Fuego: "Fuego · nina",
+    Tierra: "Tierra · pacha"
+  };
+
+  let ultimaLineaVista = null;
+  listaOrdenada.forEach((producto) => {
+    if (mostrarSeparadores && producto.linea && producto.linea !== ultimaLineaVista) {
+      ultimaLineaVista = producto.linea;
+      const separador = document.createElement("div");
+      separador.className = "separador-linea";
+      separador.dataset.linea = producto.linea;
+
+      const titulo = document.createElement("span");
+      titulo.className = "separador-linea__titulo";
+      titulo.textContent = producto.quechua
+        ? `${producto.linea} · ${producto.quechua}`
+        : (etiquetasLinea[producto.linea] || producto.linea);
+
+      const barra = document.createElement("span");
+      barra.className = "separador-linea__barra";
+
+      separador.append(titulo, barra);
+      contenedorCuadricula.appendChild(separador);
+    }
     contenedorCuadricula.appendChild(construirTarjetaProducto(producto));
   });
 }
@@ -498,6 +537,8 @@ function abrirModalPedido(producto, origenElemento) {
   const modal = asegurarModalPedido();
   focoPrevioModal = origenElemento || document.activeElement;
 
+  modal.dataset.linea = producto.linea || "";
+
   const img = modal.querySelector("#modal-pedido-img");
   const lineaEl = modal.querySelector("#modal-pedido-linea");
   const tituloEl = modal.querySelector("#modal-pedido-titulo");
@@ -512,7 +553,7 @@ function abrirModalPedido(producto, origenElemento) {
   img.alt = producto.nombre || "Producto Hampiway";
   lineaEl.textContent = producto.quechua
     ? `${producto.linea} · ${producto.quechua}`
-    : (producto.marca || "Hampiway");
+    : (producto.linea || producto.marca || "Hampiway");
   tituloEl.textContent = producto.nombre || "Producto";
 
   if (producto.botanico) {
