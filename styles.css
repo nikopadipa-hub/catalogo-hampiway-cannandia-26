@@ -814,4 +814,49 @@ input[type="search"] {
 .cuadricula,
 #cuadricula {
   padding-bottom: 5.5rem;
+}/* === PASO 2.1: Buscador, chips y margen inferior === */
+.buscador-contenedor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.buscador-campo,
+#busqueda-productos,
+.buscador-input,
+input[type="search"] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 240px;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+}
+
+.chips-ingredientes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.45rem;
+  width: 100%;
+  margin-top: 0;
+}
+
+.linea,
+.tarjeta-linea,
+[data-linea] {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.linea:hover,
+.tarjeta-linea:hover,
+[data-linea]:hover {
+  transform: translateY(-2px);
+}
+
+.cuadricula,
+#cuadricula {
+  padding-bottom: 5.5rem;
 }

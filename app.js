@@ -8,6 +8,7 @@ const LINEAS = [
 
 const CATEGORIAS_USO = [
   { id: "Todas", etiqueta: "Todo" },
+  { id: "Cremas", etiqueta: "Cuidado de la piel / Cremas" },
   { id: "Sets", etiqueta: "Sets y kits" },
   { id: "Capilar", etiqueta: "Capilar y ducha" },
   { id: "Aceites", etiqueta: "Aceites esenciales" },
@@ -72,7 +73,15 @@ function coincideCategoriaUso(producto, categoria) {
   if (categoria === "Todas") return true;
   const nombre = normalizarTexto(producto.nombre);
   const linea = producto.linea;
-
+if (categoria === "Cremas") {
+    return (
+      linea === "Tierra" ||
+      nombre.includes("crema") ||
+      nombre.includes("cream") ||
+      nombre.includes("protector solar") ||
+      nombre.includes("kit facial")
+    );
+  }
   if (categoria === "Sets") return nombre.includes("paquete") || nombre.includes("kit");
   if (categoria === "Blends") return nombre.includes("blend") || nombre.includes("digestivo");
   if (categoria === "Aceites") return nombre.includes("aceite esencial");
