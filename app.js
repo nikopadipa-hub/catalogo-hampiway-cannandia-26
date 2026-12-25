@@ -16,6 +16,20 @@ const CATEGORIAS_USO = [
   { id: "Blends", etiqueta: "Blends andinos" }
 ];
 
+const ETIQUETAS_LINEA = {
+  Agua: "Agua · yaku",
+  Aire: "Aire · wayra",
+  Fuego: "Fuego · nina",
+  Tierra: "Tierra · pacha"
+};
+
+const LOGOS_LINEA = {
+  Agua: "img/logos/agua-yaku.png",
+  Aire: "img/logos/aire-wayra.png",
+  Fuego: "img/logos/fuego-nina.png",
+  Tierra: "img/logos/tierra-pacha.png"
+};
+
 const INGREDIENTES_RAPIDOS = ["Muña", "Molle", "Eucalipto", "Romero", "Lavanda"];
 
 const contenedorFiltros = document.getElementById("filtros");
@@ -212,6 +226,7 @@ function conectarLineasPortada() {
     const lineaSolicitada = detectarLineaDesdeElemento(elemento);
     if (!lineaSolicitada || !LINEAS.some((l) => l.id === lineaSolicitada)) return;
 
+    elemento.dataset.linea = lineaSolicitada;
     elemento.style.cursor = "pointer";
     elemento.setAttribute("role", "button");
     elemento.setAttribute("tabindex", "0");
@@ -290,7 +305,7 @@ function construirTarjetaProducto(producto) {
   const etiqueta = document.createElement("span");
   etiqueta.className = "insignia-linea";
   etiqueta.textContent = producto.linea
-    ? (producto.quechua ? `${producto.linea} · ${producto.quechua}` : producto.linea)
+    ? (ETIQUETAS_LINEA[producto.linea] || (producto.quechua ? `${producto.linea} · ${producto.quechua}` : producto.linea))
     : (producto.marca || "Hampiway");
 
   const nombre = document.createElement("h2");
@@ -416,31 +431,31 @@ function mostrarProductos() {
       })
     : filtrados;
 
-  const etiquetasLinea = {
-    Agua: "Agua · yaku",
-    Aire: "Aire · wayra",
-    Fuego: "Fuego · nina",
-    Tierra: "Tierra · pacha"
-  };
-
   let ultimaLineaVista = null;
   listaOrdenada.forEach((producto) => {
     if (mostrarSeparadores && producto.linea && producto.linea !== ultimaLineaVista) {
       ultimaLineaVista = producto.linea;
+      const tituloTexto = ETIQUETAS_LINEA[producto.linea] || producto.quechua || producto.linea;
+
       const separador = document.createElement("div");
       separador.className = "separador-linea";
       separador.dataset.linea = producto.linea;
 
+      const logo = document.createElement("img");
+      logo.className = "separador-linea__logo";
+      logo.src = LOGOS_LINEA[producto.linea] || "";
+      logo.alt = `Logo ${tituloTexto}`;
+      logo.loading = "lazy";
+      logo.addEventListener("error", () => logo.remove());
+
       const titulo = document.createElement("span");
       titulo.className = "separador-linea__titulo";
-      titulo.textContent = producto.quechua
-        ? `${producto.linea} · ${producto.quechua}`
-        : (etiquetasLinea[producto.linea] || producto.linea);
+      titulo.textContent = tituloTexto;
 
       const barra = document.createElement("span");
       barra.className = "separador-linea__barra";
 
-      separador.append(titulo, barra);
+      separador.append(logo, titulo, barra);
       contenedorCuadricula.appendChild(separador);
     }
     contenedorCuadricula.appendChild(construirTarjetaProducto(producto));
@@ -551,9 +566,9 @@ function abrirModalPedido(producto, origenElemento) {
   const rutaPorDefecto = `img/${crearSlug(producto.linea || "hampiway")}/${crearSlug(producto.nombre || "producto")}.webp`;
   img.src = producto.imagen || rutaPorDefecto;
   img.alt = producto.nombre || "Producto Hampiway";
-  lineaEl.textContent = producto.quechua
-    ? `${producto.linea} · ${producto.quechua}`
-    : (producto.linea || producto.marca || "Hampiway");
+  lineaEl.textContent = producto.linea
+    ? (ETIQUETAS_LINEA[producto.linea] || (producto.quechua ? `${producto.linea} · ${producto.quechua}` : producto.linea))
+    : (producto.marca || "Hampiway");
   tituloEl.textContent = producto.nombre || "Producto";
 
   if (producto.botanico) {

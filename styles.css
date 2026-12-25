@@ -976,3 +976,51 @@ input[type="search"] {
 .separador-linea[data-linea="Aire"] { --color-linea: var(--linea-aire); }
 .separador-linea[data-linea="Fuego"] { --color-linea: var(--linea-fuego); }
 .separador-linea[data-linea="Tierra"] { --color-linea: var(--linea-tierra); }
+/* === PALETA OFICIAL DE LOGOS (Hampiway) === */
+:root {
+  --linea-agua: #2697a8;
+  --linea-aire: #62a8d8;
+  --linea-fuego: #e86f43;
+  --linea-tierra: #9fb832;
+}
+
+/* Tarjetas de portada alineadas a los 4 colores */
+.linea[data-linea="Agua"],
+.tarjeta-linea[data-linea="Agua"],
+.carta-linea[data-linea="Agua"] {
+  border-color: var(--linea-agua);
+  box-shadow: 0 8px 20px rgba(38, 151, 168, 0.14);
+}
+
+.linea[data-linea="Aire"],
+.tarjeta-linea[data-linea="Aire"],
+.carta-linea[data-linea="Aire"] {
+  border-color: var(--linea-aire);
+  box-shadow: 0 8px 20px rgba(98, 168, 216, 0.14);
+}
+
+.linea[data-linea="Fuego"],
+.tarjeta-linea[data-linea="Fuego"],
+.carta-linea[data-linea="Fuego"] {
+  border-color: var(--linea-fuego);
+  box-shadow: 0 8px 20px rgba(232, 111, 67, 0.14);
+}
+
+.linea[data-linea="Tierra"],
+.tarjeta-linea[data-linea="Tierra"],
+.carta-linea[data-linea="Tierra"] {
+  border-color: var(--linea-tierra);
+  box-shadow: 0 8px 20px rgba(159, 184, 50, 0.14);
+}
+
+/* Separador con mini logo de línea */
+.separador-linea__logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 4px;
+  border: 2px solid var(--color-linea, #2f3b2f);
+  flex-shrink: 0;
+}
