@@ -9,11 +9,11 @@ const LINEAS = [
 const CATEGORIAS_USO = [
   { id: "Todas", etiqueta: "Todo" },
   { id: "Cremas", etiqueta: "Cuidado de la piel / Cremas" },
+  { id: "Champus", etiqueta: "Champús" },
+  { id: "Geles", etiqueta: "Geles" },
   { id: "Sets", etiqueta: "Sets y kits" },
-  { id: "Capilar", etiqueta: "Capilar y ducha" },
   { id: "Aceites", etiqueta: "Aceites esenciales" },
-  { id: "Blends", etiqueta: "Blends andinos" },
-  { id: "Cuidado", etiqueta: "Cuidado diario" }
+  { id: "Blends", etiqueta: "Blends andinos" }
 ];
 
 const INGREDIENTES_RAPIDOS = ["Muña", "Molle", "Eucalipto", "Romero", "Lavanda"];
@@ -73,22 +73,43 @@ function obtenerTextoBusquedaProducto(producto) {
 function coincideCategoriaUso(producto, categoria) {
   if (categoria === "Todas") return true;
   const nombre = normalizarTexto(producto.nombre);
-  const linea = producto.linea;
+  const desc = normalizarTexto(producto.descripcion);
+  const texto = `${nombre} ${desc}`;
 
   if (categoria === "Cremas") {
     return (
-      linea === "Tierra" ||
-      nombre.includes("crema") ||
-      nombre.includes("cream") ||
-      nombre.includes("protector solar") ||
-      nombre.includes("kit facial")
+      texto.includes("crema") ||
+      texto.includes("cream") ||
+      texto.includes("protector solar") ||
+      texto.includes("kit facial") ||
+      texto.includes("facial")
     );
   }
-  if (categoria === "Sets") return nombre.includes("paquete") || nombre.includes("kit");
-  if (categoria === "Blends") return nombre.includes("blend") || nombre.includes("digestivo");
-  if (categoria === "Aceites") return nombre.includes("aceite esencial");
-  if (categoria === "Capilar") return linea === "Agua" || nombre.includes("tonico capilar");
-  if (categoria === "Cuidado") return linea === "Aire" || linea === "Tierra";
+  if (categoria === "Champus") {
+    return (
+      texto.includes("champu") ||
+      texto.includes("shampoo") ||
+      texto.includes("capilar") ||
+      texto.includes("acondicionador")
+    );
+  }
+  if (categoria === "Geles") {
+    return (
+      texto.includes("gel") ||
+      texto.includes("ducha") ||
+      texto.includes("jabon intimo") ||
+      texto.includes("limpiador")
+    );
+  }
+  if (categoria === "Sets") {
+    return texto.includes("paquete") || texto.includes("kit") || texto.includes("set");
+  }
+  if (categoria === "Aceites") {
+    return texto.includes("aceite esencial") || texto.includes("aceite");
+  }
+  if (categoria === "Blends") {
+    return texto.includes("blend") || texto.includes("digestivo") || texto.includes("andino");
+  }
   return true;
 }
 
@@ -130,25 +151,9 @@ function crearFiltros() {
   if (!contenedorFiltros) return;
   contenedorFiltros.innerHTML = "";
 
-  const filaLineas = document.createElement("div");
-  filaLineas.className = "filtros-fila";
-  LINEAS.forEach(({ id, etiqueta }) => {
-    const boton = document.createElement("button");
-    boton.type = "button";
-    boton.textContent = etiqueta;
-    boton.className = id === lineaActiva ? "boton-filtro activo" : "boton-filtro";
-    boton.setAttribute("aria-pressed", String(id === lineaActiva));
-    boton.addEventListener("click", () => {
-      lineaActiva = id;
-      categoriaActiva = "Todas";
-      crearFiltros();
-      mostrarProductos();
-    });
-    filaLineas.appendChild(boton);
-  });
-
   const filaCategorias = document.createElement("div");
   filaCategorias.className = "filtros-fila filtros-uso";
+
   CATEGORIAS_USO.forEach(({ id, etiqueta }) => {
     const boton = document.createElement("button");
     boton.type = "button";
@@ -157,6 +162,7 @@ function crearFiltros() {
     boton.setAttribute("aria-pressed", String(id === categoriaActiva));
     boton.addEventListener("click", () => {
       categoriaActiva = id;
+      lineaActiva = "Todas";
       crearFiltros();
       mostrarProductos();
     });
@@ -164,7 +170,6 @@ function crearFiltros() {
   });
 
   const hayFiltros =
-    lineaActiva !== "Todas" ||
     categoriaActiva !== "Todas" ||
     normalizarTexto(campoBusqueda?.value) !== "";
 
@@ -183,7 +188,7 @@ function crearFiltros() {
     filaCategorias.appendChild(limpiarTodo);
   }
 
-  contenedorFiltros.append(filaLineas, filaCategorias);
+  contenedorFiltros.append(filaCategorias);
 }
 
 function detectarLineaDesdeElemento(el) {
@@ -284,10 +289,9 @@ function construirTarjetaProducto(producto) {
 
   const etiqueta = document.createElement("span");
   etiqueta.className = "etiqueta-linea";
-  etiqueta.textContent = producto.quechua
-    ? `${producto.linea} · ${producto.quechua}`
+etiqueta.textContent = producto.linea
+    ? (producto.quechua ? `${producto.linea} · ${producto.quechua}` : producto.linea)
     : (producto.marca || "Hampiway");
-
   const nombre = document.createElement("h2");
   nombre.className = "nombre-producto";
   nombre.textContent = producto.nombre || "Producto sin nombre";

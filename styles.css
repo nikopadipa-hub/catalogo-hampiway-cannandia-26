@@ -859,4 +859,128 @@ input[type="search"] {
 .cuadricula,
 #cuadricula {
   padding-bottom: 5.5rem;
+}/* === IDENTIDAD CROMÁTICA POR LÍNEA (Hampiway) === */
+:root {
+  --linea-agua: #2b7a9b;
+  --linea-aire: #5b8c7b;
+  --linea-fuego: #c85a32;
+  --linea-tierra: #8a6a3f;
+}
+
+.tarjeta[data-linea="Agua"] {
+  border-top: 4px solid var(--linea-agua);
+}
+
+.tarjeta[data-linea="Aire"] {
+  border-top: 4px solid var(--linea-aire);
+}
+
+.tarjeta[data-linea="Fuego"] {
+  border-top: 4px solid var(--linea-fuego);
+}
+
+.tarjeta[data-linea="Tierra"] {
+  border-top: 4px solid var(--linea-tierra);
+}
+
+.tarjeta[data-linea="Agua"] .etiqueta-linea {
+  color: var(--linea-agua);
+  border-left: 3px solid var(--linea-agua);
+  padding-left: 0.45rem;
+}
+
+.tarjeta[data-linea="Aire"] .etiqueta-linea {
+  color: var(--linea-aire);
+  border-left: 3px solid var(--linea-aire);
+  padding-left: 0.45rem;
+}
+
+.tarjeta[data-linea="Fuego"] .etiqueta-linea {
+  color: var(--linea-fuego);
+  border-left: 3px solid var(--linea-fuego);
+  padding-left: 0.45rem;
+}
+
+.tarjeta[data-linea="Tierra"] .etiqueta-linea {
+  color: var(--linea-tierra);
+  border-left: 3px solid var(--linea-tierra);
+  padding-left: 0.45rem;
+}
+
+.tarjeta[data-linea="Agua"] .foto-producto {
+  box-shadow: inset 0 -4px 0 var(--linea-agua);
+}
+
+.tarjeta[data-linea="Aire"] .foto-producto {
+  box-shadow: inset 0 -4px 0 var(--linea-aire);
+}
+
+.tarjeta[data-linea="Fuego"] .foto-producto {
+  box-shadow: inset 0 -4px 0 var(--linea-fuego);
+}
+
+.tarjeta[data-linea="Tierra"] .foto-producto {
+  box-shadow: inset 0 -4px 0 var(--linea-tierra);
+}/* === IDENTIDAD CROMÁTICA POR LÍNEA (Hampiway) === */
+:root {
+  --linea-agua: #2b7a9b;
+  --linea-aire: #5b8c7b;
+  --linea-fuego: #c85a32;
+  --linea-tierra: #8a6a3f;
+}
+
+.tarjeta[data-linea="Agua"] {
+  border-top: 4px solid var(--linea-agua);
+}
+
+.tarjeta[data-linea="Aire"] {
+  border-top: 4px solid var(--linea-aire);
+}
+
+.tarjeta[data-linea="Fuego"] {
+  border-top: 4px solid var(--linea-fuego);
+}
+
+.tarjeta[data-linea="Tierra"] {
+  border-top: 4px solid var(--linea-tierra);
+}
+
+.tarjeta[data-linea="Agua"] .etiqueta-linea {
+  color: var(--linea-agua);
+  border-left: 3px solid var(--linea-agua);
+  padding-left: 0.45rem;
+}
+
+.tarjeta[data-linea="Aire"] .etiqueta-linea {
+  color: var(--linea-aire);
+  border-left: 3px solid var(--linea-aire);
+  padding-left: 0.45rem;
+}
+
+.tarjeta[data-linea="Fuego"] .etiqueta-linea {
+  color: var(--linea-fuego);
+  border-left: 3px solid var(--linea-fuego);
+  padding-left: 0.45rem;
+}
+
+.tarjeta[data-linea="Tierra"] .etiqueta-linea {
+  color: var(--linea-tierra);
+  border-left: 3px solid var(--linea-tierra);
+  padding-left: 0.45rem;
+}
+
+.tarjeta[data-linea="Agua"] .foto-producto {
+  box-shadow: inset 0 -4px 0 var(--linea-agua);
+}
+
+.tarjeta[data-linea="Aire"] .foto-producto {
+  box-shadow: inset 0 -4px 0 var(--linea-aire);
+}
+
+.tarjeta[data-linea="Fuego"] .foto-producto {
+  box-shadow: inset 0 -4px 0 var(--linea-fuego);
+}
+
+.tarjeta[data-linea="Tierra"] .foto-producto {
+  box-shadow: inset 0 -4px 0 var(--linea-tierra);
 }
