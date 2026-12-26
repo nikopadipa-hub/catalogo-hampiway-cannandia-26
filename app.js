@@ -471,8 +471,13 @@ function formatearPresentacion(pres) {
   return `${vol} — Consultar`;
 }
 
+function normalizarWhatsApp(valor) {
+  const digitos = String(valor || "").replace(/\D/g, "");
+  return digitos || "51984118322";
+}
+
 function construirUrlWhatsAppPedido(producto, presentacionElegida) {
-  const numero = datos.whatsapp || "51984118322";
+  const numero = normalizarWhatsApp(datos.whatsapp);
   const marca = producto.marca || "Hampiway";
   const linea = producto.linea ? ` (${producto.linea})` : "";
   const formatoTexto = presentacionElegida
@@ -613,6 +618,7 @@ function abrirModalPedido(producto, origenElemento) {
   }
 
   actualizarEnlace();
+  waBtn.setAttribute("role", "button");
 
   zoomBtn.onclick = () => {
     const srcActual = img.currentSrc || img.src;
@@ -687,7 +693,7 @@ document.addEventListener("click", (evento) => {
 
 function sincronizarWhatsAppFlotante() {
   const flotante = document.querySelector(".whatsapp-flotante");
-  if (flotante && datos.whatsapp) flotante.href = `https://wa.me/${datos.whatsapp}`;
+  if (flotante) flotante.href = `https://wa.me/${normalizarWhatsApp(datos.whatsapp)}`;
 }
 
 async function iniciarCatalogo() {
@@ -697,7 +703,7 @@ async function iniciarCatalogo() {
     if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status} al leer productos.json`);
     const json = await respuesta.json();
     datos = {
-      whatsapp: json.whatsapp || datos.whatsapp,
+      whatsapp: normalizarWhatsApp(json.whatsapp || datos.whatsapp),
       productos: Array.isArray(json.productos) ? json.productos : []
     };
     sincronizarWhatsAppFlotante();
