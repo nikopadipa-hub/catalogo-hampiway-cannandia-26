@@ -620,9 +620,14 @@ function abrirModalPedido(producto, origenElemento) {
   actualizarEnlace();
   waBtn.setAttribute("role", "button");
   waBtn.onclick = (e) => {
+    e.preventDefault();
     const url = construirUrlWhatsAppPedido(producto, seleccionada);
+    if (!url) return;
     waBtn.href = url;
-    if (!url) e.preventDefault();
+    const win = window.open(url, "_blank", "noopener,noreferrer");
+    if (!win) {
+      window.location.assign(url);
+    }
   };
 
   zoomBtn.onclick = () => {
