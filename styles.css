@@ -1157,3 +1157,18 @@ input[type="search"] {
   top: 0.25rem;
   z-index: 10030;
 }
+
+/* === FOTO MODAL PEDIDO UN POCO MAS GRANDE === */
+.modal-pedido-img {
+  max-height: min(46dvh, 360px) !important;
+}
+
+@media (max-width: 640px) {
+  .modal-pedido-img {
+    max-height: 40dvh !important;
+  }
+
+  .modal-pedido-dialogo {
+    max-height: 94dvh !important;
+  }
+}
