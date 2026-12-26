@@ -1116,3 +1116,29 @@ input[type="search"] {
     max-height: 30dvh;
   }
 }
+
+/* === Z-INDEX MODAL PEDIDO SOBRE VISOR === */
+.visor-fotografias,
+.visor-fotografias.activo {
+  z-index: 9990;
+}
+
+.modal-pedido,
+.modal-pedido.activo {
+  z-index: 10010 !important;
+}
+
+.modal-pedido-acciones {
+  position: relative;
+  z-index: 10015;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.modal-pedido-wa {
+  position: relative;
+  z-index: 10020;
+  pointer-events: auto !important;
+}
