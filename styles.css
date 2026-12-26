@@ -1142,3 +1142,18 @@ input[type="search"] {
   z-index: 10020;
   pointer-events: auto !important;
 }
+
+/* === ESTILO WHATSAPP MODAL PEDIDO === */
+.modal-pedido-wa {
+  background: #1f7a4c !important;
+  color: #ffffff !important;
+  border-color: #1f7a4c !important;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.modal-pedido-cerrar {
+  position: sticky;
+  top: 0.25rem;
+  z-index: 10030;
+}

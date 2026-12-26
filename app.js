@@ -619,6 +619,11 @@ function abrirModalPedido(producto, origenElemento) {
 
   actualizarEnlace();
   waBtn.setAttribute("role", "button");
+  waBtn.onclick = (e) => {
+    const url = construirUrlWhatsAppPedido(producto, seleccionada);
+    waBtn.href = url;
+    if (!url) e.preventDefault();
+  };
 
   zoomBtn.onclick = () => {
     const srcActual = img.currentSrc || img.src;
